@@ -50,6 +50,7 @@ Fast-iteration repo for small interactive prototypes. Strict TypeScript.
 
 ## React
 
+- These rules apply when the deliverable is a web app.
 - React is the shell; pick the board's render technology by how state
   changes: DOM elements for discrete, event-driven updates (turn-based
   boards), a `<canvas>` for continuous motion or many cells changing per
@@ -71,6 +72,22 @@ Fast-iteration repo for small interactive prototypes. Strict TypeScript.
 - Layout: `core/` (rules) · `input/`, `render/` (adapters, real-time
   games) · `hooks/` (the React seam, real-time games) · `components/`
   (presentational) · `App.tsx` (composition).
+
+## Console
+
+- When the deliverable is a terminal game, the shell is `cli.ts` at the
+  project root, run with `bun cli.ts`. It only composes: it wires stdin
+  to core calls and prints what the renderer returns. None of the React
+  rules apply.
+- Text rendering is an adapter like any other: a pure
+  `render/board-text.ts` that maps core state to a string. It does not
+  print; only `cli.ts` touches stdout.
+- Turn-based games read one line per move (`for await (const line of
+  console)`) and reprint after every state change. Invalid input is
+  already a core no-op — just reprint.
+- Real-time games redraw on an interval: clear with ANSI escapes
+  (`\x1b[2J\x1b[H`), print the frame, and read keys from stdin in raw
+  mode (`process.stdin.setRawMode(true)`).
 
 ## Workflow
 
