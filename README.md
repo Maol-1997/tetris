@@ -1,32 +1,52 @@
-# React + TypeScript + Vite
+# Tetris
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A simple canvas Tetris built with React, TypeScript and Tailwind on Vite.
 
-Currently, two official plugins are available:
+## Running
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+bun install
+bun run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173.
+
+## Controls
+
+| Key     | Action                                     |
+| ------- | ------------------------------------------ |
+| ← / →   | Move the piece horizontally                |
+| ↑       | Rotate (with wall kicks)                   |
+| ↓       | Soft drop (hold for fast fall)             |
+| Space   | Hard drop to the precomputed landing spot  |
+| X       | Hold: swap the falling piece with the box  |
+| R       | Restart the game                           |
+
+## Gameplay
+
+- Each cleared line is worth 100 points.
+- Every 200 points advances one level: pieces fall faster and the whole
+  board switches to that level's color palette (stacked pieces included).
+- A translucent ghost shows where the current piece would land.
+- The Next box previews the upcoming piece; the Hold box stores a piece
+  (with its rotation) that you can swap back in at any time.
+
+## Architecture
+
+- `src/core/` — pure TypeScript game logic: board rules, tick-driven
+  gravity, scoring and the level table. No DOM, framework or I/O
+  imports; it can be run from a bare script.
+- `src/render/` — canvas adapters that draw core state (board, piece
+  previews).
+- `src/input/` — keyboard adapter that maps key events to core calls.
+- `src/hooks/use-tetris.ts` — the single React seam: owns the game
+  instance, the input wiring and the requestAnimationFrame loop.
+- `src/App.tsx` — composition and HUD (score, speed, level, next, hold).
+
+## Scripts
+
+```bash
+bun run dev      # dev server with HMR
+bun run build    # type-check and production build
+bun run lint     # oxlint
+```
